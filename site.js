@@ -1,7 +1,7 @@
 import { boot } from "./runtime/index.js";
 
 const GREETING =
-  "I'm the Directory Concierge. Ask for verified Open Agentic Web sites by category, capability, or benchmark score — for example, travel, devices, marketplaces, or the fastest verified sites. I read this directory's public index.json through read-only tools and never invent listings.";
+  "I'm the BYOK concierge. Ask for verified Open Agentic Web sites by category, capability, or benchmark score — for example, travel, devices, marketplaces, or the fastest verified sites. I read this directory's public index.json through read-only tools and never invent listings.";
 
 const JOIN_SNIPPET = `// 1) links.json — add the directory binding under your network
 {
@@ -357,7 +357,7 @@ async function startConcierge() {
   } catch (error) {
     if (status) {
       status.textContent =
-        "Directory concierge could not load. You can still browse index.json and the verified sites above.";
+        "BYOK concierge could not load. You can still browse index.json and the verified sites above.";
     }
     console.error("Directory concierge startup failed", error);
   }
@@ -386,6 +386,44 @@ function bindHowItWorks() {
   if (location.hash === "#how") openModal();
 }
 
+function bindConcierge() {
+  const panel = document.querySelector("#concierge");
+  const toggle = document.querySelector("#concierge-toggle");
+  if (!panel || !toggle) return;
+  const isOpen = () => !panel.hidden;
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.classList.toggle("is-open", open);
+    if (open) {
+      const input = panel.querySelector("#ns-input");
+      if (input) input.focus({ preventScroll: true });
+      else toggle.focus({ preventScroll: true });
+    } else if (panel.contains(document.activeElement)) {
+      toggle.focus({ preventScroll: true });
+    }
+  };
+  toggle.addEventListener("click", () => setOpen(!isOpen()));
+  document.querySelectorAll("[data-open-concierge]").forEach((trigger) => {
+    if (trigger === toggle) return;
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      setOpen(true);
+    });
+  });
+  document.querySelectorAll("[data-close-concierge]").forEach((button) => {
+    button.addEventListener("click", () => setOpen(false));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) setOpen(false);
+  });
+  const openFromHash = () => {
+    if (location.hash === "#concierge") setOpen(true);
+  };
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+}
+
 function bindSearch() {
   const input = document.querySelector("#directory-search");
   if (!input) return;
@@ -395,6 +433,7 @@ function bindSearch() {
   });
 }
 
+bindConcierge();
 bindSearch();
 bindCopy();
 bindHowItWorks();

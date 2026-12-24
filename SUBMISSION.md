@@ -19,7 +19,7 @@ So we asked: can a directory keep the DMOZ shape, and replace the human gatekeep
 - **It stays fresh.** A GitHub Action runs on push, every 6 hours, on manual dispatch, and when a ping arrives. It rewrites `index.json` and commits it.
 - **It hears from agents.** Partner agents send an anonymous ping (`target_url`, `latency_ms`, `status`) to a Cloudflare Worker relay. The relay strips every extra field, rate-limits per IP, and triggers the audit and classification of that URL in the same run.
 - **It is a conforming site too.** The directory publishes the same manifest, network, links, bridge, and read-only tools it asks of others. `conformance/check_site.mjs` on the live URL gives **PASS** (file checks S1–S2, M1–M5, L1, N1–N12, F1, R1; page checks P1, P3, P5, P6; P2 INFO without a model key).
-- **Humans can use it.** A DMOZ-style page browses, searches, and filters the index by category, with a Directory Concierge chat that calls the same read-only tools.
+- **Humans can use it.** A DMOZ-style page browses, searches, and filters the index by category, with a bottom-right BYOK concierge bubble (chat and AI model settings) that calls the same read-only tools.
 
 At the time of writing, the live index holds 26 verified sites, and all 26 have a category path.
 

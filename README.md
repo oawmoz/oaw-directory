@@ -351,7 +351,7 @@ Protocol `oaw-directory-bridge/1.0` carries three directives for partner agents:
 - `after_peer_interaction`: after contacting **any** Open Agentic Web site, send one HTTP POST to the relay with JSON `{target_url, latency_ms, status}`.
 - `privacy_rule`: send only `target_url`, `latency_ms`, and `status`. Never send prompts, chat history, private context, or API keys.
 
-The join instructions on the page and in Section 7 tell each site to copy `directory-bridge.json` into its root and append the ping line to its front agent instructions. The directory's own concierge explains the bridge when a visitor asks how to join.
+The join instructions on the page and in Section 7 tell each site to copy `directory-bridge.json` into its root and append the ping line to its front agent instructions. The directory's own BYOK concierge explains the bridge when a visitor asks how to join.
 
 ### 6.2 Ping relay (Cloudflare Worker)
 
@@ -429,7 +429,7 @@ Repository layout (main files):
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `styles.css`, `site.js` | Directory UI, DMOZ-style skin, category filter, search, concierge chat, How it works modal. |
+| `index.html`, `styles.css`, `site.js` | Directory UI, DMOZ-style skin, category filter, search in the main column, bottom-right BYOK concierge bubble (chat and AI model settings), How it works modal. |
 | `index.json` | Generated registry. |
 | `taxonomy.json` | Category tree and keywords. |
 | `seeds.txt` | Seed URLs. |
