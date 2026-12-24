@@ -50,7 +50,7 @@ At the time of writing, the live index holds 26 verified sites, and all 26 have 
 - **A working automatic categorization loop.** 26 of 26 sites classified, with per-site `classified_by`, and zero stuck at *Not Yet Categorized*. Any new site with no rule falls through keywords, then optional AI, then the fallback, and retries every 6 hours.
 - **A genuinely free stack.** Static Pages, free GitHub Actions, a free-tier Worker, and an optional free daily Workers AI allowance (10,000 Neurons/day). The keyword path needs no paid service at all.
 - **A documented, defensible contract.** Every field has a meaning and a rule. Limits and threats are written next to the claims. The README ends with a seven-point draft profile another operator could implement.
-- **One-click participation.** A site adds one line to `seeds.txt`, or gets pinged by a partner agent that follows `directory-bridge.json`. No payment, no invitation.
+- **One-click participation.** A site opens the **Enroll a site** issue form (or adds one line to `seeds.txt`), or gets pinged by a partner agent that follows `directory-bridge.json`. The enrollment bot audits the URL live and lists a clean pass automatically. No payment, no invitation, no pull request, no waiting for a human reviewer.
 - **A research-grade paper trail.** Every index state is a git commit, so anyone can diff verification history.
 
 ## What we learned
@@ -66,7 +66,7 @@ At the time of writing, the live index holds 26 verified sites, and all 26 have 
 - **Turn on Workers AI.** Add the two Cloudflare repository secrets and run a classification pass on uncategorized test sites. No code change is needed.
 - **Add quality flags to the classification pass.** We want the same run to flag **duplicates** (same normalized URL, same `network_name`/`front_man`, or a near-identical manifest and description) and **incompatible content** (for example, a category that contradicts the site's declared purpose, a manifest missing profile fields, or a topic the taxonomy does not cover). Flags would be stored per site, shown in the UI, and reported as warnings, not silent removals.
 - **Move search to D1 behind a Worker.** A SQLite table for sites, categories, and pings, with `index.json` regenerated from it. The free D1 tier (5 GB, 5M row reads/day, 100k row writes/day) fits this workload well.
-- **Add a private-address guard to the audit** before fetching a pinged candidate, so the runner cannot be pointed at internal hosts.
+- **Add enrollment badges.** Give profile sites a small embeddable badge and code snippet that links straight to the enrollment form.
 - **Grow the taxonomy and the UI.** A browsable category tree with subcategory filters, and a multilingual keyword set so the classifier is not English-only.
 - **Invite mirrors and independent operators.** Use the draft interchange profile in the README so other directories can run the same checks and stay compatible.
 - **More verification.** Add periodic Stage 1 page checks for top listings, and publish the results as part of the benchmark evidence.

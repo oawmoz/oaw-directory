@@ -8,6 +8,7 @@ A DMOZ-style public directory of verified **Open Agentic Web** sites, built for 
 - **Taxonomy:** https://oawmoz.github.io/oaw-directory/taxonomy.json
 - **Directory agent:** https://oawmoz.github.io/oaw-directory/oaw_directory
 - **Directory bridge:** https://oawmoz.github.io/oaw-directory/directory-bridge.json
+- **Enroll a site:** https://github.com/oawmoz/oaw-directory/issues/new?template=enroll-site.yml — live audit, automatic listing on a clean pass. Guide: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 - **Explainer video (95s):** source and build steps in [`video/`](./video/README.md); the rendered file is `video/out/oaw-directory-explainer.mp4`.
 
 This document explains what the directory is, how it verifies each listing, how it classifies each listing, how agents discover and ping it, what it does not claim, and why its small public contract is a reasonable candidate for adoption as a standard.
@@ -231,11 +232,13 @@ Candidates come from three sources, in this order:
 2. URLs already in `index.json`.
 3. The target URL of an incoming ping, when the run was started by `repository_dispatch` (`agent_ping`).
 
-Each candidate is normalized: must be `https`, query and fragment removed, trailing `/` added. Duplicates are skipped. This is the *only* way a new URL enters the directory; the directory does not crawl the web.
+Each candidate is normalized: must be `https`, query and fragment removed, trailing `/` added. Duplicates are skipped. The directory never crawls the web. New sites enter through the **Enroll a site** form (the bot appends a passing URL to `seeds.txt`), a manual `seeds.txt` pull request, or a partner ping.
 
 ### 4.2 Checks per candidate
 
 For each candidate URL, in order:
+
+**Before any fetch — public address guard.** The host must resolve only to public internet addresses. The manifest and network hosts and every redirect hop must stay on public HTTPS. Loopback, private, link-local, reserved, and internal names are rejected.
 
 1. **Manifest fetch.** `GET {url}agent-manifest.json` with a 12-second timeout. Must answer HTTP 200. Redirects are followed.
 2. **CORS.** The manifest response must have a non-empty `Access-Control-Allow-Origin` header.
@@ -263,11 +266,12 @@ For each candidate URL, in order:
 - It does not test anyone's model or API keys.
 - It does not test HTTP responses other than the manifest and network files.
 - It does not reject a site for missing CORS or for a safety-pattern hit; it records the flag.
-- It has no private-address guard: a ping can point the runner at any `https` host, including a private hostname that resolves on the runner's network. The runner allows outbound HTTPS with a 12-second timeout. This is a known limitation of running the audit on shared CI (Section 10).
+- The public-address guard checks the hostname and every redirect hop before fetching, but it cannot fully prevent DNS rebinding between the check and the request. The runner allows outbound HTTPS with a 12-second timeout.
 
 ### 4.5 Runs and persistence
 
-- The workflow `.github/workflows/benchmark.yml` runs on `push` to `main`, on a `0 */6 * * *` schedule (every 6 hours), on `repository_dispatch` (`agent_ping`), and on manual dispatch. It runs Node 22 on `ubuntu-latest`.
+- The workflow `.github/workflows/benchmark.yml` runs on `push` to `main`, on a `0 */6 * * *` schedule (every 6 hours), on `repository_dispatch` (`agent_ping`, `enrollment`), and on manual dispatch. It runs Node 22 on `ubuntu-latest`.
+- The enrollment workflow `.github/workflows/enroll.yml` runs on the public **Enroll a site** issue form, edits to that issue, and `/retry` comments. It appends clean sites to `seeds.txt` and dispatches an `enrollment` run of the benchmark. See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 - It writes a new `index.json` every run. The commit step resets the checkout to `origin/main`, applies the new `index.json`, and commits all but the no-op as `chore: update directory index [skip ci]`. If nothing changed, it exits without a commit. If the push is rejected, it retries up to five times with a 5-second wait.
 - Concurrency is limited to one run at a time (`benchmark-directory`, no cancel).
 - Because `index.json` is rebuilt from the audit each run, a site that fails a transient check disappears from that run's `index.json` and returns on the next successful run. Git history preserves the previous state. There is no separate availability history file.
@@ -352,7 +356,7 @@ Protocol `oaw-directory-bridge/1.0` carries three directives for partner agents:
 - `after_peer_interaction`: after contacting **any** Open Agentic Web site, send one HTTP POST to the relay with JSON `{target_url, latency_ms, status}`.
 - `privacy_rule`: send only `target_url`, `latency_ms`, and `status`. Never send prompts, chat history, private context, or API keys.
 
-The join instructions on the page and in Section 7 tell each site to copy `directory-bridge.json` into its root and append the ping line to its front agent instructions. The directory's own BYOK concierge explains the bridge when a visitor asks how to join.
+The join instructions on the page, in Section 7, and in `CONTRIBUTING.md` tell each site to copy `directory-bridge.json` into its root and append the ping line to its front agent instructions. Enrollment itself uses the **Enroll a site** issue form. The directory's own BYOK concierge explains the bridge when a visitor asks how to join.
 
 ### 6.2 Ping relay (Cloudflare Worker)
 
@@ -372,7 +376,7 @@ The join instructions on the page and in Section 7 tell each site to copy `direc
 - A ping cannot set a category directly.
 - A ping carries no identity, no session, and no free text.
 - A ping for a URL in `seeds.txt` or in the current index is audited again in that run. A ping for a new, well-formed HTTPS site adds it as a candidate in that run.
-- A ping is not sent by a site about itself. It is sent by an agent that contacted the site. Publishing a site does not trigger a ping. A site joins reliably by adding its URL to `seeds.txt` (Section 7) or by being pinged by a partner agent.
+- A ping is not sent by a site about itself. It is sent by an agent that contacted the site. Publishing a site does not trigger a ping. A site joins reliably through the **Enroll a site** form, by adding its URL to `seeds.txt` (Section 7), or by being pinged by a partner agent.
 - A ping for an unknown target makes the runner fetch that target (Section 4.4).
 
 ### 6.4 What the relay observes
@@ -385,8 +389,16 @@ The join instructions on the page and in Section 7 tell each site to copy `direc
 
 ## 7. Joining the directory
 
-1. **Publish** `agent-manifest.json` and the resolved network on a public HTTPS origin that returns CORS headers (for example GitHub Pages, or surge.sh with a `CORS` file containing `*`).
-2. **Add the directory binding** to `links.json` under your network:
+The fastest path is the public **[Enroll a site](https://github.com/oawmoz/oaw-directory/issues/new?template=enroll-site.yml)** issue form. Anyone can submit a site URL. The enrollment bot audits it live; on a clean pass it appends the URL to `seeds.txt`, starts the benchmark, and closes the issue. No pull request and no manual approval are needed. The full guide is in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+**Required for enrollment**
+
+1. **Publish** `agent-manifest.json` and the resolved network on a public HTTPS origin that returns CORS headers (for example GitHub Pages, or surge.sh with a `CORS` file containing `*`). The manifest needs a non-empty `networks` array; each network needs `name`, `front_man`, and `hocon`; the network file needs a `tools` entry named for `front_man`.
+2. **Submit** your site URL through the **Enroll a site** form. If the audit is clean, the bot adds the seed and the next benchmark run lists the site in `index.json`. If a check fails, the bot comments the exact reason; fix the site, then comment `/retry` on the issue.
+
+**Recommended for partner discovery and pings** (not checked by the enrollment audit)
+
+3. **Add the directory binding** to `links.json` under your network:
    ```json
    {
      "version": 1,
@@ -397,12 +409,13 @@ The join instructions on the page and in Section 7 tell each site to copy `direc
      }
    }
    ```
-3. **Copy** `directory-bridge.json` into your site root.
-4. **Append** this line to your front agent instructions:
+4. **Copy** `directory-bridge.json` into your site root.
+5. **Append** this line to your front agent instructions:
    > Check `directory-bridge.json` and `links.json` (`oaw_directory`) to discover additional verified Open Agentic Web peers when needed, and follow the bridge's anonymous ping directive after contacting peers.
-5. **Add your URL** to `seeds.txt` in this repository (one line, `https`, trailing `/`). Open a pull request. The next benchmark run (on merge, or within 6 hours) audits the site. If the audit passes, it is listed in `index.json`.
 
-The copy-paste snippet is also shown in the **Suggest a site** block on the live page.
+**Manual pull request path.** If you prefer Git, add your URL to `seeds.txt` in a pull request that changes only `seeds.txt` (one line, `https`, trailing `/`). A maintainer reviews and merges it; it is not auto-merged. Pushes to `main` start the same benchmark audit.
+
+The enrollment steps and join snippet are also shown in the **Enroll your site** block on the live page.
 
 **Removal and correction.** Open an issue or a pull request. Candidates come from `seeds.txt` plus the current index, so deleting a seed line alone does not remove a site that is already listed. To remove an existing listing, delete its line from `seeds.txt` and delete its entry from `index.json` in the same pull request (the maintainer can also do this on request). The next run starts without that candidate. A failed audit does not delete a seed line; the site returns on the next successful run.
 
@@ -431,10 +444,13 @@ Repository layout (main files):
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `styles.css`, `site.js` | Directory UI, DMOZ-style skin, category filter, search in the main column, bottom-right BYOK concierge bubble (chat and AI model settings), How it works modal. |
+| `CONTRIBUTING.md` | Public enrollment guide, audit requirements, troubleshooting. |
+| `.github/ISSUE_TEMPLATE/enroll-site.yml` | Public **Enroll a site** issue form. |
 | `index.json` | Generated registry. |
 | `taxonomy.json` | Category tree and keywords. |
 | `seeds.txt` | Seed URLs. |
-| `scripts/benchmark.mjs` | Audit, classification call, index writing, ping counting. |
+| `scripts/benchmark.mjs` | Audit, public-address guard, classification call, index writing, ping counting. |
+| `scripts/enroll-issue.mjs` | Autonomous enrollment bot: audit, append seed, dispatch benchmark, comment, close. |
 | `scripts/classify.mjs` | Keyword classifier and optional Workers AI step. |
 | `site-actions.js`, `directory-state.js` | Read-only agent tools over `index.json`. |
 | `agent-manifest.json`, `oaw_directory.network.json` | Standard artifacts. |
@@ -443,6 +459,7 @@ Repository layout (main files):
 | `runtime/` | Reference browser runtime (Apache-2.0). |
 | `worker/` | Ping relay Worker, `wrangler.toml`, deployment guide. |
 | `.github/workflows/benchmark.yml` | Scheduled and event-driven audit workflow. |
+| `.github/workflows/enroll.yml` | Trusted enrollment workflow for the issue form and `/retry` comments. |
 | `PENDING-REPOS.md` | Per-repository update checklist for source WWAW sites. |
 | `runtime/LICENSE.txt` | Apache-2.0 license of the reference runtime files. |
 
@@ -494,7 +511,7 @@ This profile is deliberately narrower than a full classification standard. It is
 - **Rule-based safety.** The injection scan uses eight regex patterns. It catches common patterns and misses novel or encoded attacks. A `safety_passed: true` flag is not a guarantee of safety.
 - **Stale risk.** A listing can go down between runs; `last_verified` is the time of the last successful audit. The 6-hour schedule bounds staleness for scheduled runs; ping-triggered runs narrow it.
 - **Ping abuse window.** A ping costs one count at most and is rate-limited. Extra fields are dropped. Ping counts are not capped, so repeated genuine pings from many agents raise the count. That count is a usage signal, not a trust score.
-- **Runner fetch surface.** A ping for an unknown HTTPS URL makes the GitHub runner fetch that URL and its network file. There is no private-address guard in `scripts/benchmark.mjs`. This is a known limitation; a stricter implementation should add the address guard before the first fetch.
+- **Runner fetch surface.** A ping or an enrollment request makes the GitHub runner fetch the submitted URL and its network file. `scripts/benchmark.mjs` rejects non-public hosts and redirect hops, but DNS rebinding between the check and the fetch is still possible. The runner has outbound HTTPS with a 12-second timeout.
 - **Single operator.** Today there is one repository, one relay, and one CI schedule. Adoption as a standard would expect independent mirrors and operators using the same profile.
 - **English-only taxonomy.** Category names, descriptions, and keywords are English.
 - **No MCP facade.** The static host cannot run one; the profile treats it as optional.

@@ -662,6 +662,23 @@ a:hover { color: var(--hover); }
 /* ---------- Join box ---------- */
 
 .join-copy { margin: 0 0 6px; color: var(--text); font-size: 10.5px; line-height: 1.45; }
+.enroll-btn {
+  display: block;
+  margin: 8px 0 7px;
+  border: 1px solid #0a2a5e;
+  border-radius: 0;
+  background: var(--navy);
+  padding: 7px 10px;
+  color: #ffffff;
+  font: 700 11px var(--font-body);
+  text-align: center;
+  text-decoration: none;
+}
+.enroll-btn:hover, .enroll-btn:focus-visible { background: var(--navy-mid); color: #ffffff; text-decoration: none; }
+.join-note { margin-bottom: 2px; }
+.join-more { margin-top: 8px; }
+.join-more summary { cursor: pointer; color: var(--navy); font-size: 10px; font-weight: 700; }
+.join-more[open] summary { margin-bottom: 6px; }
 .snippet {
   margin: 0 0 6px;
   max-height: 190px;

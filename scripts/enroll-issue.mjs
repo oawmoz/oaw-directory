@@ -113,7 +113,7 @@ const requirements = [
   "Every `networks[]` entry has `name`, `front_man`, and `hocon`; the network file answers HTTP 200 with CORS.",
   "The network file is valid JSON or HOCON; JSON networks have a `tools[]` entry named for `front_man`.",
   "Instruction text does not match a prompt-injection or exfiltration pattern.",
-].join("\n");
+];
 
 async function reject(message, fixes = []) {
   const lines = [
@@ -123,7 +123,7 @@ async function reject(message, fixes = []) {
     "",
     ...(fixes.length ? ["**What to fix:**", ...fixes.map((item) => `- ${item}`), ""] : []),
     "**Clean-audit requirements**",
-    requirements,
+    ...requirements.map((item) => `- ${item}`),
     "",
     `Full guide: [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md)`,
     "",

@@ -32,7 +32,7 @@
         <a href="#directory">Directory</a>
         <a href="#categories">Categories</a>
         <button type="button" class="nav-btn" data-open-concierge>BYOK concierge</button>
-        <a href="#join">Suggest a site</a>
+        <a href="#join">Enroll a site</a>
         <a href="index.json">index.json</a>
         <a href="agent-manifest.json">agent-manifest</a>
         <button type="button" class="nav-btn" data-open-how>How it works</button>
@@ -130,16 +130,36 @@
 
       <aside class="rightcol">
         <section id="join" class="box join-card" aria-labelledby="join-title">
-          <h2 class="box-title" id="join-title">Suggest a site <span class="box-title-note">join</span></h2>
+          <h2 class="box-title" id="join-title">Enroll your site <span class="box-title-note">join</span></h2>
           <div class="box-body">
             <p class="join-copy">
-              Add the directory binding to <code>links.json</code>, copy <code>directory-bridge.json</code> into
-              your site, and let your front agent follow its ping directive.
+              <strong>Fast path:</strong> open the Enroll a site form, paste your public HTTPS URL, and submit.
+              The bot audits your site live. If it passes cleanly, your site is listed automatically — no pull request
+              and no waiting for review.
             </p>
-            <pre id="join-snippet" class="snippet"></pre>
-            <button type="button" id="copy-snippet" class="copy-btn">Copy join snippet</button>
-            <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+            <a
+              class="enroll-btn"
+              href="https://github.com/oawmoz/oaw-directory/issues/new?template=enroll-site.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Open the enroll form ↗</a
+            >
+            <p class="join-copy join-note">
+              If a check fails, the bot replies with the fix. After you fix your site, comment <code>/retry</code> on
+              the issue.
+            </p>
+            <details class="join-more">
+              <summary>Join snippet for partner agents</summary>
+              <p class="join-copy">
+                Already listed? Add the directory binding to <code>links.json</code>, copy <code>directory-bridge.json</code>
+                into your site, and let your front agent follow its ping directive.
+              </p>
+              <pre id="join-snippet" class="snippet"></pre>
+              <button type="button" id="copy-snippet" class="copy-btn">Copy join snippet</button>
+              <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+            </details>
             <div class="join-links">
+              <a href="https://github.com/oawmoz/oaw-directory/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Enroll guide</a>
               <a href="directory-bridge.json">directory-bridge.json</a>
               <a href="seeds.txt">seeds.txt</a>
               <a href="agent-manifest.json">agent-manifest.json</a>
@@ -332,17 +352,19 @@
         <h3>5. How a site joins</h3>
         <ol>
           <li>Publish <code>agent-manifest.json</code> and the resolved network on a public HTTPS origin with CORS.</li>
-          <li>Add the <code>oaw_directory</code> binding to <code>links.json</code> under your network.</li>
-          <li>Copy <code>directory-bridge.json</code> into your site root.</li>
-          <li>Add the bridge and ping instruction to your front agent's instructions.</li>
           <li>
-            Add your site URL to <code>seeds.txt</code> in the directory repository (pull request). The next benchmark
-            run audits it and lists it in <code>index.json</code> if it passes.
+            Open the <strong>Enroll a site</strong> form and submit your site URL. The enrollment bot audits it live
+            and lists it automatically on a clean pass; if a check fails, it replies with the fix.
+          </li>
+          <li>
+            Recommended for peer discovery: add the <code>oaw_directory</code> binding to <code>links.json</code>,
+            copy <code>directory-bridge.json</code> into your site root, and add the bridge and ping instruction to
+            your front agent's instructions.
           </li>
         </ol>
         <p class="how-note">
-          The copy-paste join snippet is in the <strong>Suggest a site</strong> block. The directory stays read-only
-          for visitors: it never adds, edits, or verifies a site on its own.
+          The form button and the copy-paste join snippet are in the <strong>Enroll your site</strong> block.
+          The directory page stays read-only: enrollment happens through the public form, not through the page.
         </p>
       </div>
       <div class="how-foot">
