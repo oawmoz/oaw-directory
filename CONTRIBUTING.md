@@ -1,6 +1,6 @@
 # Enroll your site in the Open Agentic Web Directory
 
-Anyone can enroll an agent-ready website. There is no account, no payment, no pull request, and no waiting for a human reviewer.
+Anyone with a GitHub account can enroll an agent-ready website. There is no directory account, no payment, no pull request, and no waiting for a human reviewer.
 
 1. Publish the required files on your site (Section 2).
 2. Open the **[Enroll a site](https://github.com/oawmoz/oaw-directory/issues/new?template=enroll-site.yml)** form.

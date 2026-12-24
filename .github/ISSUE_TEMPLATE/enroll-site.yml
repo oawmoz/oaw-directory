@@ -1,5 +1,5 @@
 name: Enroll a site
-description: Ask the enrollment bot to audit and list your Open Agentic Web site. No account, payment, or pull request needed.
+description: Ask the enrollment bot to audit and list your Open Agentic Web site. No directory account, payment, or pull request needed.
 title: "[Enroll] "
 body:
   - type: markdown
