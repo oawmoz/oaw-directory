@@ -50,7 +50,7 @@ export const scenes = [
   },
   {
     id: "scene-06",
-    text: "The directory is built for agents, too. Index dot J S O N is one public registry. A manifest and a bridge file tell partner agents how to read it and send anonymous pings. To join, publish your manifest and network, add the bridge to your site, then add your URL to seeds dot text in a pull request. The next audit does the rest.",
+    text: "The directory is built for agents, too. Index dot J S O N is one public registry. A manifest and a bridge file tell partner agents how to read it and send anonymous pings. To join, publish your manifest and network, add the bridge to your site, then open the enroll form on GitHub, or add your URL to seeds dot text in a pull request. The next audit does the rest.",
   },
   {
     id: "scene-07",
@@ -73,7 +73,10 @@ const durationOf = (file) =>
       .trim(),
   );
 
+// Optional args limit regeneration to specific scene ids, e.g. `scene-06`.
+const only = process.argv.slice(2);
 for (const scene of scenes) {
+  if (only.length && !only.includes(scene.id)) continue;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { "api-key": apiKey, "Content-Type": "application/json" },

@@ -552,7 +552,7 @@ export const AgentsScene: React.FC = () => {
                 color: palette.muted,
               }}
             >
-              seeds.txt → pull request → next audit
+  enroll form → audit → index.json
             </span>
             <span
               style={{
@@ -579,7 +579,7 @@ export const AgentsScene: React.FC = () => {
                 network on a public HTTPS origin with CORS.
               </>
             }
-            activeAt={306}
+            activeAt={326}
           />
           <StepRow
             n="02"
@@ -590,14 +590,15 @@ export const AgentsScene: React.FC = () => {
                 binding and copy the directory bridge.
               </>
             }
-            activeAt={366}
+            activeAt={404}
           />
           <StepRow
             n="03"
-            title="Seed"
+            title="Enroll"
             desc={
               <>
-                Add your URL to{" "}
+                Open the <strong style={{ color: palette.navy }}>Enroll a site</strong> form on GitHub, or add
+                your URL to{" "}
                 <code
                   style={{
                     fontFamily: mono,
@@ -613,7 +614,7 @@ export const AgentsScene: React.FC = () => {
                 in a pull request.
               </>
             }
-            activeAt={404}
+            activeAt={453}
           />
           <StepRow
             n="04"
@@ -624,7 +625,7 @@ export const AgentsScene: React.FC = () => {
                 <span style={{ fontFamily: mono, fontSize: 21, color: palette.navy }}>index.json</span>.
               </>
             }
-            activeAt={496}
+            activeAt={622}
             final
             last
           />

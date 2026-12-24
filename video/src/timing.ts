@@ -9,7 +9,7 @@ const defs = [
   { id: "live-tour", audio: "audio/scene-03.mp3", seconds: 11.550612 },
   { id: "concierge", audio: "audio/scene-04.mp3", seconds: 12.333243 },
   { id: "audit", audio: "audio/scene-05.mp3", seconds: 16.715147 },
-  { id: "agents", audio: "audio/scene-06.mp3", seconds: 19.104898 },
+  { id: "agents", audio: "audio/scene-06.mp3", seconds: 22.007823 },
   { id: "outro", audio: "audio/scene-07.mp3", seconds: 9.901859 },
 ] as const;
 

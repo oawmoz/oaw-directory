@@ -9,7 +9,7 @@ A DMOZ-style public directory of verified **Open Agentic Web** sites, built for 
 - **Directory agent:** https://oawmoz.github.io/oaw-directory/oaw_directory
 - **Directory bridge:** https://oawmoz.github.io/oaw-directory/directory-bridge.json
 - **Enroll a site:** https://github.com/oawmoz/oaw-directory/issues/new?template=enroll-site.yml — live audit, automatic listing on a clean pass. Guide: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
-- **Explainer video (95s):** source and build steps in [`video/`](./video/README.md); the rendered file is `video/out/oaw-directory-explainer.mp4`.
+- **Explainer video (98s):** source and build steps in [`video/`](./video/README.md); the rendered file is `video/out/oaw-directory-explainer.mp4`.
 
 This document explains what the directory is, how it verifies each listing, how it classifies each listing, how agents discover and ping it, what it does not claim, and why its small public contract is a reasonable candidate for adoption as a standard.
 

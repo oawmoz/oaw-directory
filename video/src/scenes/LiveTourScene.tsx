@@ -307,10 +307,10 @@ export const LiveTourScene: React.FC = () => {
                 }
               />
               <Highlight
-                x={420}
-                y={370}
-                w={402}
-                h={23}
+                x={419}
+                y={381}
+                w={410}
+                h={18}
                 color="#16a34a"
                 glow="rgba(22,163,74,0.26)"
                 opacity={windowOpacity(frame, 244, 408, 8)}
