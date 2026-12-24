@@ -147,10 +147,22 @@ export async function classifyWithWorkersAI(site, taxonomy, env = process.env) {
       return null;
     }
     const data = await response.json();
-    const text = String(data?.result?.response || "");
+    const raw = data?.result?.response;
+    const text =
+      (typeof raw === "string" && raw) ||
+      data?.result?.choices?.[0]?.message?.content ||
+      "";
+    let parsed = null;
     const match = text.match(/\{[\s\S]*\}/);
-    if (!match) return null;
-    const parsed = JSON.parse(match[0]);
+    if (match) {
+      try {
+        parsed = JSON.parse(match[0]);
+      } catch {
+        parsed = null;
+      }
+    }
+    if (!parsed && raw && typeof raw === "object") parsed = raw;
+    if (!parsed) return null;
     const path = String(parsed.category || "").split("/").map((part) => part.trim()).filter(Boolean);
     if (!path.length || !taxonomyPaths(taxonomy).has(path.join("/"))) return null;
     return path;
