@@ -8,13 +8,13 @@ const JOIN_SNIPPET = `// 1) links.json — add the directory binding under your 
   "version": 1,
   "networks": {
     "<your_network>": {
-      "oaw_directory": "https://isgudtek.github.io/oaw-directory/oaw_directory"
+      "oaw_directory": "https://oawmoz.github.io/oaw-directory/oaw_directory"
     }
   }
 }
 
 // 2) copy directory-bridge.json into your site root
-// https://isgudtek.github.io/oaw-directory/directory-bridge.json
+// https://oawmoz.github.io/oaw-directory/directory-bridge.json
 
 // 3) add to your front agent instructions
 // Check directory-bridge.json and links.json (oaw_directory) to discover

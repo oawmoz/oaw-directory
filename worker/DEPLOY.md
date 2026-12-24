@@ -5,9 +5,9 @@ The relay accepts anonymous `POST /ping` events, strips them to `{ target_url, l
 ## Prerequisites
 
 - A Cloudflare account
-- A GitHub fine-grained or classic PAT that can write to `isgudtek/oaw-directory`
+- A GitHub fine-grained or classic PAT that can write to `oawmoz/oaw-directory`
   - Classic: `repo` scope
-  - Fine-grained: **Contents: Read and write** on `isgudtek/oaw-directory` (repository dispatch requires write access)
+  - Fine-grained: **Contents: Read and write** on `oawmoz/oaw-directory` (repository dispatch requires write access)
 
 ## Two commands
 

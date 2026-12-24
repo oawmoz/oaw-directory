@@ -4,8 +4,8 @@
 
 Directory values to apply to every site:
 
-- `oaw_directory` binding URL: `https://isgudtek.github.io/oaw-directory/oaw_directory`
-- `directory-bridge.json`: `https://isgudtek.github.io/oaw-directory/directory-bridge.json`
+- `oaw_directory` binding URL: `https://oawmoz.github.io/oaw-directory/oaw_directory`
+- `directory-bridge.json`: `https://oawmoz.github.io/oaw-directory/directory-bridge.json`
 - Required front-agent instruction line:
   > Check `directory-bridge.json` and `links.json` (`oaw_directory`) to discover additional verified Open Agentic Web peers when needed, and follow the bridge's anonymous ping directive after contacting peers.
 

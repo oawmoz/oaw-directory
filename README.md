@@ -2,12 +2,12 @@
 
 A DMOZ-style public directory of verified **Open Agentic Web** sites, built for the **Worldwide Agentic Web MVP Profile 0.3** (`cognizant-ai-labs/agentic-web`).
 
-- **Live directory:** https://isgudtek.github.io/oaw-directory/
-- **Source repository:** https://github.com/isgudtek/oaw-directory
-- **Index feed:** https://isgudtek.github.io/oaw-directory/index.json
-- **Taxonomy:** https://isgudtek.github.io/oaw-directory/taxonomy.json
-- **Directory agent:** https://isgudtek.github.io/oaw-directory/oaw_directory
-- **Directory bridge:** https://isgudtek.github.io/oaw-directory/directory-bridge.json
+- **Live directory:** https://oawmoz.github.io/oaw-directory/
+- **Source repository:** https://github.com/oawmoz/oaw-directory
+- **Index feed:** https://oawmoz.github.io/oaw-directory/index.json
+- **Taxonomy:** https://oawmoz.github.io/oaw-directory/taxonomy.json
+- **Directory agent:** https://oawmoz.github.io/oaw-directory/oaw_directory
+- **Directory bridge:** https://oawmoz.github.io/oaw-directory/directory-bridge.json
 
 This document explains what the directory is, how it verifies each listing, how it classifies each listing, how agents discover and ping it, what it does not claim, and why its small public contract is a reasonable candidate for adoption as a standard.
 
@@ -69,9 +69,9 @@ This document explains what the directory is, how it verifies each listing, how 
 The standard publishes its own verifier: `conformance/check_site.mjs` in `cognizant-ai-labs/agentic-web`. Anyone can run it.
 
 ```bash
-node conformance/check_site.mjs https://isgudtek.github.io/oaw-directory/
+node conformance/check_site.mjs https://oawmoz.github.io/oaw-directory/
 # Optional, to also confirm one real model request:
-CONFORMANCE_OTARI_API_KEY=<key> node conformance/check_site.mjs https://isgudtek.github.io/oaw-directory/
+CONFORMANCE_OTARI_API_KEY=<key> node conformance/check_site.mjs https://oawmoz.github.io/oaw-directory/
 ```
 
 The check has two parts.
@@ -361,7 +361,7 @@ The join instructions on the page and in Section 7 tell each site to copy `direc
 - **Validation:** `target_url` must parse as `https`; `latency_ms` must be a finite number from 0 to 600000, then rounded to an integer; `status` must be `ok` or `error`. The body must not exceed 512 bytes. A non-JSON body or a bad field returns `400`; a wrong path or method returns `405`; an oversized body returns `413`; `OPTIONS` returns `204` for CORS preflight.
 - **Rate limit:** one request per 2 seconds per client IP (`CF-Connecting-IP`), answered with `429`. The IP map is held in memory, cleaned when it passes 5,000 entries, and is never written to storage.
 - **Sanitizing:** the Worker builds a new object with only the three fields: the URL (fragment removed, trailing `/` added; any query string is kept), the rounded latency, and the status. Every other field in the request is dropped before forwarding. The directory's own URL normalizer then removes the query string and fragment, so a ping matches its canonical listing.
-- **Forwarding:** with the Worker secret `GITHUB_PAT`, it sends GitHub `repository_dispatch` with `event_type: "agent_ping"` and the sanitized object as `client_payload` to `isgudtek/oaw-directory` (or `GITHUB_REPO`). Success returns `202` with `{ "ok": true, "accepted": {...} }`. A missing `GITHUB_PAT` returns `503`; a failed dispatch returns `502`.
+- **Forwarding:** with the Worker secret `GITHUB_PAT`, it sends GitHub `repository_dispatch` with `event_type: "agent_ping"` and the sanitized object as `client_payload` to `oawmoz/oaw-directory` (or `GITHUB_REPO`). Success returns `202` with `{ "ok": true, "accepted": {...} }`. A missing `GITHUB_PAT` returns `503`; a failed dispatch returns `502`.
 - **Effect on data:** the workflow reads `PING_PAYLOAD` and passes `ping.target` to the benchmark. Candidates include the target URL. `ping_count` increases by one only when `status` is `ok` and the target equals that listing's normalized URL. A ping for a new, well-formed site adds it as a candidate in that run; if the audit passes, it is listed with `ping_count: 1`.
 
 ### 6.3 What a ping can and cannot do
@@ -391,7 +391,7 @@ The join instructions on the page and in Section 7 tell each site to copy `direc
      "version": 1,
      "networks": {
        "<your_network>": {
-         "oaw_directory": "https://isgudtek.github.io/oaw-directory/oaw_directory"
+         "oaw_directory": "https://oawmoz.github.io/oaw-directory/oaw_directory"
        }
      }
    }

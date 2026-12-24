@@ -4,4 +4,4 @@ compatibility_date = "2026-12-23"
 workers_dev = true
 
 [vars]
-GITHUB_REPO = "isgudtek/oaw-directory"
+GITHUB_REPO = "oawmoz/oaw-directory"

@@ -103,7 +103,7 @@ export default {
     if (!env.GITHUB_PAT) {
       return json({ ok: false, reason: "Relay is not configured." }, 503);
     }
-    const repo = env.GITHUB_REPO || "isgudtek/oaw-directory";
+    const repo = env.GITHUB_REPO || "oawmoz/oaw-directory";
     const dispatch = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
       method: "POST",
       headers: {
