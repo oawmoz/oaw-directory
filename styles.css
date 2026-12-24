@@ -114,12 +114,38 @@ a:hover { color: var(--hover); }
 .search-note { color: var(--soft); font-size: 9.5px; white-space: nowrap; }
 .search-form-main {
   flex: none;
-  width: min(430px, 100%);
+  width: 100%;
   min-width: 0;
-  margin-top: 8px;
+  margin-top: 10px;
   text-align: left;
 }
-.search-form-main .search-row { max-width: 430px; }
+.search-form-main .search-row {
+  gap: 0;
+  border: 1px solid #7f9db9;
+  background: #ffffff;
+}
+.search-form-main .search-row:focus-within {
+  border-color: var(--navy-mid);
+  box-shadow: 0 0 0 2px rgba(0, 51, 153, 0.12);
+}
+.search-form-main .search-row input {
+  min-width: 0;
+  border: 0;
+  padding: 7px 9px;
+  font-size: 12.5px;
+}
+.search-form-main .search-note {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  border-left: 1px solid var(--line);
+  background: #f4f7fb;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
 /* ---------- Classic blue nav bar ---------- */
 
