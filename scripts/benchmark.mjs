@@ -1,4 +1,6 @@
+import { lookup } from "node:dns/promises";
 import { readFile, writeFile } from "node:fs/promises";
+import { isIP } from "node:net";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NOT_CATEGORIZED, classifySite, loadTaxonomy, taxonomyPaths } from "./classify.mjs";
@@ -53,6 +55,71 @@ function normalizeUrl(value) {
     return href.endsWith("/") ? href : `${href}/`;
   } catch {
     return "";
+  }
+}
+
+function isPrivateAddress(address) {
+  const ip = String(address || "").toLowerCase();
+  if (isIP(ip) === 4) {
+    const [a, b] = ip.split(".").map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      a >= 224
+    );
+  }
+  if (isIP(ip) === 6) {
+    const mapped = ip.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return isPrivateAddress(mapped[1]);
+    const hexMapped = ip.match(/::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hexMapped) {
+      const high = parseInt(hexMapped[1], 16);
+      const low = parseInt(hexMapped[2], 16);
+      return isPrivateAddress(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
+    }
+    if (ip === "::" || ip === "::1") return true;
+    if (ip.startsWith("fc") || ip.startsWith("fd")) return true;
+    const first = parseInt(ip.split(":")[0] || "0", 16);
+    return (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00;
+  }
+  return true;
+}
+
+// Reject loopback, private, link-local, and reserved targets before any fetch.
+// The enrollment bot accepts URLs from the public, so every hop must be public.
+async function isPublicHost(rawUrl) {
+  let url;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+  if (url.username || url.password) return false;
+  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (
+    !host ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".home.arpa")
+  ) {
+    return false;
+  }
+  if (isIP(host)) return !isPrivateAddress(host);
+  try {
+    const addresses = await lookup(host, { all: true, verbatim: true });
+    return addresses.length > 0 && addresses.every((entry) => !isPrivateAddress(entry.address));
+  } catch {
+    return false;
   }
 }
 
@@ -119,13 +186,22 @@ function incomingPing() {
   }
 }
 
-async function fetchPublic(url) {
-  const started = performance.now();
+async function fetchPublic(url, redirects = 0, started = performance.now()) {
   const response = await fetch(url, {
-    redirect: "follow",
+    redirect: "manual",
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
+  if ([301, 302, 303, 307, 308].includes(response.status)) {
+    const location = response.headers.get("location") || "";
+    if (!location) throw new Error("redirect without a location");
+    if (redirects >= 4) throw new Error("too many redirects");
+    const next = new URL(location, url).href;
+    if (!next.startsWith("https://") || !(await isPublicHost(next))) {
+      throw new Error("redirect leaves the public HTTPS web");
+    }
+    return fetchPublic(next, redirects + 1, started);
+  }
   const latencyMs = performance.now() - started;
   const cors = response.headers.get("access-control-allow-origin") || "";
   const text = await response.text();
@@ -164,6 +240,9 @@ function isHoconNetwork(text) {
 async function auditSite(rawUrl, existing, ping, taxonomy, validPaths) {
   const url = normalizeUrl(rawUrl);
   if (!url) return { ok: false, reason: "not an https URL" };
+  if (!(await isPublicHost(url))) {
+    return { ok: false, reason: "URL host is not a public internet address" };
+  }
 
   let manifestFetch;
   try {
@@ -194,6 +273,9 @@ async function auditSite(rawUrl, existing, ping, taxonomy, validPaths) {
       networkUrl = new URL(network.hocon, `${url}agent-manifest.json`).href;
     } catch {
       return { ok: false, reason: `bad hocon URL for ${network.name}` };
+    }
+    if (!networkUrl.startsWith("https://") || !(await isPublicHost(networkUrl))) {
+      return { ok: false, reason: `network ${network.name} hocon URL must be public HTTPS` };
     }
     let networkFetch;
     try {
@@ -333,7 +415,26 @@ async function main() {
   console.log(`Verified ${sites.length} of ${candidates.length} candidate sites.`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+export async function auditUrls(rawUrls) {
+  const existingSites = await readExistingIndex();
+  const existingByUrl = new Map(existingSites.map((site) => [normalizeUrl(site.url), site]));
+  const taxonomy = await loadTaxonomy(TAXONOMY_FILE);
+  const validPaths = taxonomyPaths(taxonomy);
+  const results = [];
+  for (const raw of rawUrls) {
+    const url = normalizeUrl(raw);
+    const result = await auditSite(url, existingByUrl.get(url), null, taxonomy, validPaths);
+    results.push({ url, ...result });
+  }
+  return results;
+}
+
+export { normalizeUrl };
+
+const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

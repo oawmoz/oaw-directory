@@ -1,0 +1,49 @@
+name: Enroll submitted sites
+
+# The public front door is the "Enroll a site" issue form. Issues from anyone run
+# this workflow without fork approval. The bot reads the issue, audits the URL
+# with the trusted main-branch audit code, adds the seed, and refreshes the index.
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+# One enrollment at a time. A burst of requests queues; it never runs in parallel.
+concurrency:
+  group: enroll-submissions
+  cancel-in-progress: false
+
+jobs:
+  enroll:
+    if: >-
+      startsWith(github.event.issue.title, '[Enroll]') &&
+      github.event.issue.state == 'open' &&
+      github.event.sender.login != 'github-actions[bot]' &&
+      (github.event_name == 'issues' ||
+       (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/retry')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out trusted main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Audit and enroll
+        run: node scripts/enroll-issue.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}

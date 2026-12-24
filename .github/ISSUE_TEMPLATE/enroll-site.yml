@@ -1,0 +1,38 @@
+name: Enroll a site
+description: Ask the enrollment bot to audit and list your Open Agentic Web site. No account, payment, or pull request needed.
+title: "[Enroll] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **How this works**
+
+        Submit your public HTTPS site below. A bot audits it live and replies on this issue.
+
+        - **Clean pass:** the bot adds your URL to `seeds.txt`, starts the benchmark, adds your listing to the directory, and closes this issue.
+        - **Needs a fix:** the bot replies with the exact failure. Fix your site, then comment `/retry` (or edit this issue and save it) to run the check again.
+
+        **Before you submit, make sure your site has:**
+
+        1. `agent-manifest.json` at the site root, answering HTTP 200 with an `Access-Control-Allow-Origin` header.
+        2. A resolved network file (`hocon`), JSON or HOCON, that answers HTTP 200; JSON networks need a `tools[]` entry whose `name` matches `front_man`.
+        3. Instruction text with no prompt-injection or exfiltration patterns.
+
+        Full checklist, minimal examples, and linking steps: [CONTRIBUTING.md](https://github.com/oawmoz/oaw-directory/blob/main/CONTRIBUTING.md).
+
+        The directory only enrolls sites that pass this live audit cleanly. Human review is not required.
+  - type: input
+    id: site_url
+    attributes:
+      label: Site URL
+      description: The public HTTPS address of your agent-ready site. A trailing slash is recommended.
+      placeholder: https://your-site.example/
+    validations:
+      required: true
+  - type: checkboxes
+    id: ready
+    attributes:
+      label: Readiness check
+      options:
+        - label: My site is live and publishes agent-manifest.json and its resolved network file as described above.
+          required: true
