@@ -151,9 +151,10 @@
             <details class="join-more">
               <summary>Join snippet for partner agents</summary>
               <p class="join-copy">
-                Optional, for listed sites only. These files do not enroll a site — use the enroll form above.
-                After your site is listed, add the directory binding to <code>links.json</code>, copy
-                <code>directory-bridge.json</code> into your site, and let your front agent follow its ping directive.
+                For partner agents. Add the directory binding to <code>links.json</code>, copy <code>directory-bridge.json</code>
+                into your site, and let your front agent follow its ping directive. A ping from a partner agent makes the
+                URL a candidate, and a passing audit can list a new site. These files alone do not enroll a site — use the
+                enroll form above for a reliable listing.
               </p>
               <pre id="join-snippet" class="snippet"></pre>
               <button type="button" id="copy-snippet" class="copy-btn">Copy join snippet</button>
@@ -346,8 +347,9 @@
           <code>https://oaw-ping.tazzcderq.workers.dev/ping</code> with only <code>target_url</code>,
           <code>latency_ms</code>, and <code>status</code>. The Worker keeps only those three fields, rate-limits per
           IP, and forwards a <code>repository_dispatch</code> (<code>agent_ping</code>) to the benchmark workflow, which
-          adds one ping to that site's count only when the target is a verified listing and the status is
-          <code>ok</code>. Prompts, chat history, context, and keys are never sent.
+          audits the pinged URL. A verified listing gets one ping added when the status is <code>ok</code>. A new
+          well-formed HTTPS URL becomes a candidate and is listed if it passes the audit, with <code>ping_count</code>
+          1. Prompts, chat history, context, and keys are never sent.
         </p>
 
         <h3>5. How a site joins</h3>
