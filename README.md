@@ -2,12 +2,12 @@
 
 A DMOZ-style public directory of verified **Open Agentic Web** sites, built for the **Worldwide Agentic Web MVP Profile 0.3** (`cognizant-ai-labs/agentic-web`).
 
-- **Live directory:** https://oawmoz.github.io/oaw-directory/
+- **Live directory:** https://oawmoz.github.io/
 - **Source repository:** https://github.com/oawmoz/oaw-directory
-- **Index feed:** https://oawmoz.github.io/oaw-directory/index.json
-- **Taxonomy:** https://oawmoz.github.io/oaw-directory/taxonomy.json
-- **Directory agent:** https://oawmoz.github.io/oaw-directory/oaw_directory
-- **Directory bridge:** https://oawmoz.github.io/oaw-directory/directory-bridge.json
+- **Index feed:** https://oawmoz.github.io/index.json
+- **Taxonomy:** https://oawmoz.github.io/taxonomy.json
+- **Directory agent:** https://oawmoz.github.io/oaw_directory
+- **Directory bridge:** https://oawmoz.github.io/directory-bridge.json
 - **Enroll a site:** https://github.com/oawmoz/oaw-directory/issues/new?template=enroll-site.yml — live audit, automatic listing on a clean pass. Guide: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 - **Explainer video (98s):** source and build steps in [`video/`](./video/README.md); the rendered file is `video/out/oaw-directory-explainer.mp4`.
 
@@ -71,9 +71,9 @@ This document explains what the directory is, how it verifies each listing, how 
 The standard publishes its own verifier: `conformance/check_site.mjs` in `cognizant-ai-labs/agentic-web`. Anyone can run it.
 
 ```bash
-node conformance/check_site.mjs https://oawmoz.github.io/oaw-directory/
+node conformance/check_site.mjs https://oawmoz.github.io/
 # Optional, to also confirm one real model request:
-CONFORMANCE_OTARI_API_KEY=<key> node conformance/check_site.mjs https://oawmoz.github.io/oaw-directory/
+CONFORMANCE_OTARI_API_KEY=<key> node conformance/check_site.mjs https://oawmoz.github.io/
 ```
 
 The check has two parts.
@@ -404,7 +404,7 @@ The fastest path is the public **[Enroll a site](https://github.com/oawmoz/oaw-d
      "version": 1,
      "networks": {
        "<your_network>": {
-         "oaw_directory": "https://oawmoz.github.io/oaw-directory/oaw_directory"
+         "oaw_directory": "https://oawmoz.github.io/oaw_directory"
        }
      }
    }

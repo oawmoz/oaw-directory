@@ -10,7 +10,7 @@ const issueNumber = Number(process.env.ISSUE_NUMBER || 0);
 const API = "https://api.github.com";
 const MARKER = "<!-- oaw-enroll-bot -->";
 const MAX_SEEDS = 500;
-const DIRECTORY_URL = "https://oawmoz.github.io/oaw-directory/";
+const DIRECTORY_URL = "https://oawmoz.github.io/";
 
 if (!token || !owner || !repo || !issueNumber) {
   console.error("GITHUB_TOKEN, GITHUB_REPOSITORY, and ISSUE_NUMBER are required.");

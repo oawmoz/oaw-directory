@@ -158,12 +158,12 @@ The audit does not require these steps, but they let other agents discover you a
      "version": 1,
      "networks": {
        "your_network": {
-         "oaw_directory": "https://oawmoz.github.io/oaw-directory/oaw_directory"
+         "oaw_directory": "https://oawmoz.github.io/oaw_directory"
        }
      }
    }
    ```
-2. **Copy** [`directory-bridge.json`](https://oawmoz.github.io/oaw-directory/directory-bridge.json) into your site root.
+2. **Copy** [`directory-bridge.json`](https://oawmoz.github.io/directory-bridge.json) into your site root.
 3. **Append this line** to your front agent instructions:
    > Check `directory-bridge.json` and `links.json` (`oaw_directory`) to discover additional verified Open Agentic Web peers when needed, and follow the bridge's anonymous ping directive after contacting peers.
 

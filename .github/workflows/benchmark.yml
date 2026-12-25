@@ -60,3 +60,8 @@ jobs:
           done
           echo "could not push updated index" >&2
           exit 1
+
+      - name: Update legacy /oaw-directory/ redirect branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/publish-legacy-redirect.sh
