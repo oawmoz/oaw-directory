@@ -577,13 +577,28 @@ a:hover { color: var(--hover); }
   cursor: pointer;
 }
 #agent-app [data-ns-slot="settings"] .ns-settings-body { padding: 2px 8px 8px; }
-#agent-app .ns-local-providers {
-  margin: 2px 0 6px;
-  border: 1px dashed #9db4cc;
-  padding: 5px 6px;
-  color: var(--muted);
-  font-size: 10px;
+#agent-app .ns-methods { gap: 5px; }
+#agent-app .ns-settings-body .ns-method {
+  border: 1px solid #9db4cc;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 6px 7px;
 }
+#agent-app .ns-settings-body .ns-method:hover { border-color: var(--navy-mid); }
+#agent-app .ns-settings-body .ns-method.is-selected {
+  border-color: var(--navy-mid);
+  box-shadow: inset 0 0 0 1px var(--navy-mid);
+  background: #eef4ff;
+}
+#agent-app .ns-method-name { font-family: var(--font-head); font-size: 11px; color: var(--navy); }
+#agent-app .ns-method small { font-size: 9px; color: var(--muted); }
+#agent-app .ns-method.is-selected small { color: var(--navy-mid); }
+#agent-app .ns-primary-row #ns-apply { border-radius: 4px; font-family: var(--font-body); font-weight: 700; }
+#agent-app .ns-settings-body .ns-linkbtn { color: var(--navy); font-family: var(--font-body); font-size: 10px; }
+#agent-app .ns-method-note { font-size: 10px; line-height: 1.4; }
+#agent-app .ns-key-row label { margin: 4px 0 0; color: var(--ink); }
+#agent-app .ns-key-meta { font-size: 9.5px; }
+#agent-app .ns-settings-advanced-body label { margin: 4px 0; }
 #agent-app .ns-inputbar { border: 1px solid #7f9db9; border-radius: 0; background: #ffffff; }
 #agent-app .ns-send { background: var(--navy-mid); border-radius: 0; color: #ffffff; }
 #agent-app .ns-send:hover { background: var(--navy); }
@@ -633,7 +648,7 @@ a:hover { color: var(--hover); }
   display: flex;
   flex-direction: column;
   width: min(390px, calc(100vw - 36px));
-  max-height: min(78vh, 720px);
+  max-height: min(82vh, 780px);
   margin: 0;
   overflow: hidden;
   border: 2px solid var(--navy);
@@ -657,6 +672,7 @@ a:hover { color: var(--hover); }
 }
 .concierge-close:hover { background: var(--box-head); }
 .concierge-panel #agent-app.ns-composed-app [data-ns-slot="chat"] { height: clamp(220px, 34vh, 320px); }
+.concierge-panel:has(.ns-settings[open]) #agent-app.ns-composed-app [data-ns-slot="chat"] { height: clamp(170px, 23vh, 230px); }
 .concierge-panel #agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { height: 100%; min-height: 0; }
 
 /* ---------- Join box ---------- */

@@ -350,7 +350,7 @@ async function startConcierge() {
     if (status) {
       status.textContent = engine.publisherFundedLLM
         ? "Connected with the hosted directory inference."
-        : "Connected. Use the hosted Otari default or bring your own key under AI model settings.";
+        : "Connected. Pick Gemini Nano, Otari, OpenRouter, or a key under AI model settings.";
     }
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) first.textContent = GREETING;

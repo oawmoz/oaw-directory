@@ -73,7 +73,7 @@ export const API_KEY_PROVIDERS = [
     button: false,
   },
   {
-    name: "Google AI Studio",
+    name: "Google Gemini",
     keyUrl: "https://aistudio.google.com/apikey",
     router: "https://generativelanguage.googleapis.com/v1beta/openai",
     model: "models/gemini-3.8-flash",
@@ -104,7 +104,9 @@ export const API_KEY_PROVIDERS = [
     keyUrl: "https://platform.openai.com/api-keys",
     router: "https://api.openai.com/v1",
     model: "gpt-5.5",
-    keyPrefixes: ["sk-proj-", "sk-svcacct-"],
+    // Also match the legacy "sk-" form. providerForApiKey() takes the longest
+    // prefix, so OpenRouter ("sk-or-") and Anthropic ("sk-ant-") keys keep their entries.
+    keyPrefixes: ["sk-proj-", "sk-svcacct-", "sk-"],
     accessNote: "Billing may be required",
   },
   {
@@ -309,19 +311,24 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-settings-body button{padding:6px 12px;background:var(--ns-primary,#2563eb);color:#fff;border:0;border-radius:6px;cursor:pointer;align-self:flex-start}
 .ns-settings-body button.ghost{background:transparent;color:var(--ns-muted,#666);border:1px solid var(--ns-border,#ccc)}
 .ns-profile-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ns-key-help{padding:10px;border:1px solid color-mix(in srgb,var(--ns-primary,#2563eb) 30%,var(--ns-border,#ccc));border-radius:8px;background:color-mix(in srgb,var(--ns-primary,#2563eb) 6%,var(--ns-panelbg,#fff));display:flex;flex-direction:column;gap:6px}
-.ns-key-help[hidden]{display:none}
-.ns-key-help p{margin:0;line-height:1.45}
-.ns-key-help>a{color:var(--ns-primary,#2563eb);font-weight:600}
-.ns-key-providers{display:flex;flex-wrap:wrap;gap:6px}
-.ns-key-providers a{padding:6px 9px;border:1px solid var(--ns-primary,#2563eb);border-radius:6px;color:var(--ns-primary,#2563eb);font-weight:600;text-decoration:none;background:var(--ns-panelbg,#fff)}
-.ns-key-providers small{display:block;color:var(--ns-muted,#777);font-size:10px;font-weight:400;margin-top:2px}
-.ns-local-providers{margin:2px 0 8px;font-size:12px;color:var(--ns-muted,#777)}
-.ns-local-providers .ns-key-providers{margin-top:6px}
+.ns-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ns-settings-body .ns-method{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:7px 9px;border:1px solid var(--ns-border,#ccc);border-radius:6px;background:var(--ns-panelbg,#fff);color:var(--ns-fg,#333);text-align:left;cursor:pointer;align-self:stretch}
+.ns-settings-body .ns-method:hover{border-color:var(--ns-primary,#2563eb)}
+.ns-settings-body .ns-method.is-selected{border-color:var(--ns-primary,#2563eb);box-shadow:inset 0 0 0 1px var(--ns-primary,#2563eb);background:color-mix(in srgb,var(--ns-primary,#2563eb) 8%,var(--ns-panelbg,#fff))}
+.ns-method-name{font-weight:700;font-size:12px;line-height:1.25}
+.ns-method small{font-size:10px;line-height:1.3;color:var(--ns-muted,#777);font-weight:400}
+.ns-method.is-selected small{color:var(--ns-primary,#2563eb)}
+.ns-primary-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
+.ns-primary-row #ns-apply{align-self:center}
+.ns-settings-body .ns-linkbtn{padding:4px 0;background:transparent;color:var(--ns-primary,#2563eb);border:0;border-radius:0;font-size:11px;text-decoration:underline;align-self:center}
+.ns-linkbtn[hidden]{display:none}
+.ns-method-note{font-size:11px;color:var(--ns-muted,#666);line-height:1.4;margin-top:-3px}
+.ns-method-note.warn{color:#b45309;font-weight:600}
+.ns-key-row{display:flex;flex-direction:column;gap:6px;padding-top:2px}
+.ns-key-row[hidden]{display:none}
+.ns-key-meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:10.5px;color:var(--ns-muted,#777);line-height:1.4}
+.ns-key-meta a{color:var(--ns-primary,#2563eb);font-weight:600}
 .ns-in-use{font-size:12px;font-weight:600;color:var(--ns-fg,#333);overflow-wrap:anywhere}
-.ns-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ns-start-actions button{align-self:center}
-.ns-or{color:var(--ns-muted,#666)}
 .ns-openrouter-key{display:flex;flex-direction:column;gap:2px}
 .ns-openrouter-key[hidden]{display:none}
 .ns-openrouter-key a{color:var(--ns-primary,#2563eb);font-weight:600}
@@ -362,10 +369,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // The Connect buttons need an https page (or this computer's own address) in its own tab.
   const canConnect = OpenRouterConnect.isAvailable();
   const canConnectOtari = OtariConnect.isAvailable();
-  const connectNames = [canConnectOtari && "Connect with Otari (US or EU)", canConnect && "Connect with OpenRouter"].filter(Boolean).join(" or ");
-  const setupMessage = connectNames
-    ? `To start, connect an AI provider. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, select ${connectNames}. Or choose a provider, create a key on its site, paste it into the API key field and select Save and start. Your key is saved in this browser.`
-    : `To start, add an AI provider key. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, choose a provider, create a key on its site, and paste it into the API key field. Then select Save and start. Your key is saved in this browser.`;
+  const setupMessage = `To start, open ⚙ ${AI_MODEL_SETTINGS_LABEL}. Pick Gemini Nano (on this device, no key), Otari (US or EU), OpenRouter, or paste a Google Gemini or OpenAI key. Then select Save and start. Your key, if any, stays in this browser.`;
   const chatSlot = root.querySelector('[data-ns-slot="chat"]');
   const agentsSlot = root.querySelector('[data-ns-slot="agents"]');
   const activitySlot = root.querySelector('[data-ns-slot="activity"]');
@@ -373,69 +377,61 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // Prompt v13 gives themes a dedicated settings mount. Older composed themes and
   // the fixed shell have no such slot, so their settings stay beneath the chat.
   const settingsSlot = composed ? root.querySelector('[data-ns-slot="settings"]') : null;
-  let providerLinksHtml = "";
-  let localProviderLinksHtml = "";
-  for (const provider of providerButtons()) {
-    if (provider.local) {
-      localProviderLinksHtml += `
-        <a href="#" data-ns-provider="${escapeHtml(provider.name)}" data-router="${escapeHtml(provider.router)}" data-model="${escapeHtml(provider.model)}">${escapeHtml(provider.name)}<small>${escapeHtml(provider.accessNote)}</small></a>`;
-      continue;
-    }
-    // Where the Connect button works, it is how a visitor adds OpenRouter, so OpenRouter
-    // gets no second button that opens its keys page.
-    if (canConnect && provider.name === OpenRouterConnect.NAME) continue;
-    if (canConnectOtari && provider.name === OtariConnect.NAME) continue;
-    providerLinksHtml += `
-        <a href="${escapeHtml(provider.keyUrl)}" target="_blank" rel="noopener noreferrer" data-ns-provider="${escapeHtml(provider.name)}" data-router="${escapeHtml(provider.router)}" data-model="${escapeHtml(provider.model)}">${escapeHtml(provider.name)} <span aria-hidden="true">↗</span><small>${escapeHtml(provider.accessNote)}</small></a>`;
-  }
+  const methodNote = (canConnectHere) => canConnectHere ? "Sign in · or paste key" : "API key";
+  const methodCard = (id, name, note) => `
+        <button type="button" class="ns-method" data-method="${id}" aria-pressed="false">
+          <span class="ns-method-name">${name}</span>
+          <small>${note}</small>
+        </button>`;
   const settingsBodyHtml = `
     <div class="ns-settings-body">
       <div class="ns-in-use" id="ns-in-use"></div>
-      ${localProviderLinksHtml ? `<div class="ns-local-providers"><span>Run on this device, no key:</span><div class="ns-key-providers">${localProviderLinksHtml}</div></div>` : ""}
-      <label>Saved setup <select id="ns-profile"></select></label>
-      <div class="ns-key-help"${needsByok ? "" : " hidden"}>
-        <strong>Don't have an API key?</strong>
-        <p>An API key is a private code from an AI provider. It lets this page use that provider for you; it is not your password.</p>
-        <a href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">What is an API key and how do I get one? <span aria-hidden="true">↗</span></a>
-        <p>Choose a provider below and create a key. Its recommended settings will be filled in for you.</p>
-        <div class="ns-key-providers">${providerLinksHtml}</div>
-        <div class="ns-hint">Free tiers have usage limits and may vary by region. Other providers may require billing.</div>
+      <div class="ns-methods" role="group" aria-label="Choose how to run the concierge">
+        ${methodCard("nano", "Gemini Nano", "On this device · no key")}
+        ${methodCard("otari-us", "Otari (US)", methodNote(canConnectOtari))}
+        ${methodCard("otari-eu", "Otari (EU)", methodNote(canConnectOtari))}
+        ${methodCard("openrouter", "OpenRouter", methodNote(canConnect))}
+        ${methodCard("gemini", "Google Gemini", "API key")}
+        ${methodCard("openai", "OpenAI", "API key")}
       </div>
-      <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
-      <div class="ns-openrouter-key" hidden>
-        <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
-        <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
+      <div class="ns-primary-row">
+        <button id="ns-apply" type="button">Save and start</button>
+        <button id="ns-use-key" type="button" class="ns-linkbtn" hidden></button>
       </div>
-      <div class="ns-otari-key" hidden>
-        <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari <span aria-hidden="true">↗</span></a>
-        <div class="ns-hint">See what it spends, or revoke it.</div>
+      <div id="ns-method-note" class="ns-method-note"></div>
+      <div id="ns-key-row" class="ns-key-row" hidden>
+        <label><span><span id="ns-key-label">API key</span> <span id="ns-key-req" aria-hidden="true">*</span></span>
+          <input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true">
+        </label>
+        <div class="ns-key-meta">
+          <a id="ns-key-get" href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">Where do I get an API key? <span aria-hidden="true">↗</span></a>
+          <span>Your key stays in this browser.</span>
+        </div>
+        <div class="ns-openrouter-key" hidden>
+          <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
+          <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
+        </div>
+        <div class="ns-otari-key" hidden>
+          <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari <span aria-hidden="true">↗</span></a>
+          <div class="ns-hint">See what it spends, or revoke it.</div>
+        </div>
       </div>
-      <div class="ns-start-actions">
-        <button id="ns-apply">Save and start</button>
-        ${canConnectOtari ? `<span class="ns-or">or</span>
-        <button id="ns-connect-otari" type="button">Connect with Otari (US)</button>
-        <button id="ns-connect-otari-eu" type="button">Connect with Otari (EU)</button>` : ""}
-        ${canConnect ? `<span class="ns-or">or</span>
-        <button id="ns-connect-openrouter" type="button">Connect with OpenRouter</button>` : ""}
-      </div>
-      ${canConnectOtari ? `<div class="ns-hint">Connect with Otari: pick the region your Otari account is in, sign in to otari.ai and approve a key for this site, with nothing to copy. You choose its spending limit and when it expires.</div>` : ""}
-      ${canConnect ? `<div class="ns-hint">Connect with OpenRouter: sign in and approve a key for this site, with nothing to copy. It uses a free model, which has a daily limit.</div>` : ""}
       <details class="ns-settings-advanced">
-        <summary>Advanced settings (optional)</summary>
+        <summary>Saved setups &amp; advanced (optional)</summary>
         <div class="ns-settings-advanced-body">
-          <label>Setup name (optional) <input id="ns-profile-name" placeholder="Local model, Google AI Studio, Groq"></label>
+          <label>Saved setup <select id="ns-profile"></select></label>
+          <label>Setup name (optional) <input id="ns-profile-name" placeholder="e.g. Gemini Nano, Google Gemini key, OpenAI key"></label>
           <label><span id="ns-model-label">Model (optional)</span> <input id="ns-model" list="ns-model-options" placeholder="Uses this site's model"></label>
           <datalist id="ns-model-options"></datalist>
           <label>Provider URL (optional) <input id="ns-router" placeholder="Uses the configured default"></label>
           <div id="ns-router-hint" class="ns-hint"></div>
           <div class="ns-profile-actions">
-            <button id="ns-save-profile" class="ghost">Save setup</button>
-            <button id="ns-delete-profile" class="ghost">Delete setup</button>
+            <button id="ns-save-profile" type="button" class="ghost">Save setup</button>
+            <button id="ns-delete-profile" type="button" class="ghost">Delete setup</button>
           </div>
         </div>
       </details>
-      <div id="ns-profile-hint" class="ns-hint">
-      </div>
+      <div id="ns-profile-hint" class="ns-hint"></div>
     </div>`;
   const settingsHtml = `
     <details class="ns-settings"${needsByok ? " open" : ""}>
@@ -450,7 +446,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       ${engine.mockLLM
         ? `<div class="ns-llmbadge mock" title="The default router is a deterministic mock — it ignores the model name. Add a real key + router in ⚙ settings.">⚠ MOCK LLM — no real model</div>`
         : needsByok
-          ? `<div class="ns-llmbadge error" title="${escapeHtml(setupMessage)}">API key required</div>`
+          ? `<div class="ns-llmbadge error" title="${escapeHtml(setupMessage)}">Choose a model</div>`
         : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured — awaiting verification</div>`}
       <div class="ns-breadcrumb" id="ns-breadcrumb">${escapeHtml(location.host)}</div>
       <button class="ns-devtoggle" id="ns-devtoggle" title="Show the technical execution trace">⚙ Developer</button>
@@ -1125,15 +1121,19 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const profileHintEl = root.querySelector("#ns-profile-hint");
   const saveProfileBtn = root.querySelector("#ns-save-profile");
   const deleteProfileBtn = root.querySelector("#ns-delete-profile");
-  const providerLinks = root.querySelectorAll("[data-ns-provider]");
-  // The help is for visitors without a key, so it hides while the key field has one.
-  const keyHelpEl = root.querySelector(".ns-key-help");
+  const applyBtn = root.querySelector("#ns-apply");
+  const useKeyBtn = root.querySelector("#ns-use-key");
+  const methodEls = root.querySelectorAll(".ns-method");
+  const methodNoteEl = root.querySelector("#ns-method-note");
+  const keyRowEl = root.querySelector("#ns-key-row");
+  const keyLabelEl = root.querySelector("#ns-key-label");
+  const keyReqEl = root.querySelector("#ns-key-req");
+  const keyGetEl = root.querySelector("#ns-key-get");
   // An OpenRouter key, connected or pasted, gets a link to its settings page on OpenRouter.
   const openRouterKeyEl = root.querySelector(".ns-openrouter-key");
   // An otari.ai key gets a link to the keys page on otari.ai.
   const otariKeyEl = root.querySelector(".ns-otari-key");
   const refreshKeyHelp = () => {
-    if (keyHelpEl) keyHelpEl.hidden = keyEl.value.trim().length > 0;
     OpenRouterConnect.refreshKeyLink(keyEl, openRouterKeyEl);
     OtariConnect.refreshKeyLink(keyEl, otariKeyEl);
   };
@@ -1234,8 +1234,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const saveCurrentProfile = () => {
     const draft = currentProfileDraft(profileEl.value);
     if (!draft.key) {
-      setProfileHint("API key is required. Paste your key above to continue.", "warn");
-      keyEl.focus();
+      if (connectMethod(method) && !methodUsesKey()) {
+        setProfileHint("Connect first, then save the setup.", "warn");
+      } else {
+        setProfileHint("Enter an API key below to save this setup.", "warn");
+        keyEl.focus();
+      }
       return null;
     }
     const res = upsertByokProfile(draft, { select: true });
@@ -1295,6 +1299,166 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (message) setProfileHint(message);
     refreshHint();
   };
+  // ---- Choice of how to run the concierge ------------------------------------
+  // The visitor picks one option above the API key field, then selects the one
+  // primary button. Nano and the Otari/OpenRouter sign-ins need no pasted key, so
+  // the key field stays hidden for them and appears below the button when needed.
+  let method = "gemini";
+  let useKey = true;
+  let nanoNote = "No key needed. Runs on this device in Chrome.";
+  let nanoNoteWarn = false;
+  const PROVIDER_METHODS = {
+    "Gemini Nano (local)": "nano",
+    [OtariConnect.NAME]: "otari-us",
+    [OtariConnect.EU_NAME]: "otari-eu",
+    [OpenRouterConnect.NAME]: "openrouter",
+    "Google Gemini": "gemini",
+    "OpenAI": "openai",
+  };
+  const methodForProvider = (provider) => (provider && PROVIDER_METHODS[provider.name]) || (provider ? "custom" : "");
+  const providerForMethod = (id) => {
+    if (id === "nano") return API_KEY_PROVIDERS.find((p) => p.local);
+    if (id === "otari-us") return API_KEY_PROVIDERS.find((p) => p.name === OtariConnect.NAME);
+    if (id === "otari-eu") return API_KEY_PROVIDERS.find((p) => p.name === OtariConnect.EU_NAME);
+    if (id === "openrouter") return API_KEY_PROVIDERS.find((p) => p.name === OpenRouterConnect.NAME);
+    if (id === "gemini") return API_KEY_PROVIDERS.find((p) => p.name === "Google Gemini");
+    if (id === "openai") return API_KEY_PROVIDERS.find((p) => p.name === "OpenAI");
+    return null;
+  };
+  const connectMethod = (id) => id === "otari-us" || id === "otari-eu" || id === "openrouter";
+  const canConnectForMethod = (id) => id === "openrouter" ? canConnect : id.startsWith("otari") ? canConnectOtari : false;
+  const methodUsesKey = (id = method, wantsKey = useKey) => id !== "nano"
+    && (connectMethod(id) ? (wantsKey || !canConnectForMethod(id)) : true);
+  const methodForSetup = (key, router) => {
+    const provider = providerForApiKey(key);
+    if (provider) return methodForProvider(provider);
+    if (String(router || "").trim() === "browser://nano") return "nano";
+    if (String(key || "").trim()) return "custom";
+    return "";
+  };
+  const checkNano = async () => {
+    const availability = await nanoAvailability();
+    if (availability.status === "available") {
+      nanoNote = "Gemini Nano is ready on this device. No key needed; select Save and start.";
+      nanoNoteWarn = false;
+    } else if (availability.status === "downloadable" || availability.status === "downloading") {
+      nanoNote = "Gemini Nano will download on first use (one time). No key needed; select Save and start.";
+      nanoNoteWarn = false;
+    } else {
+      const reason = String(availability.reason || "unavailable").replace(/\.$/, "");
+      nanoNote = `Gemini Nano isn't available in this browser (${reason}). You can still select it, or pick another option.`;
+      nanoNoteWarn = true;
+    }
+    if (method === "nano") updateMethodUi();
+  };
+  const updateMethodUi = () => {
+    const needsKey = methodUsesKey();
+    methodEls.forEach((el) => {
+      const on = el.dataset.method === method;
+      el.classList.toggle("is-selected", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const connect = connectMethod(method) && !needsKey;
+    applyBtn.textContent = !connect ? "Save and start"
+      : method === "openrouter" ? "Connect with OpenRouter"
+        : method === "otari-eu" ? "Connect with Otari (EU)" : "Connect with Otari (US)";
+    const canPasteInstead = connect && canConnectForMethod(method);
+    useKeyBtn.hidden = !canPasteInstead;
+    useKeyBtn.textContent = method === "openrouter" ? "Or paste an OpenRouter key instead" : "Or paste an Otari key instead";
+    keyRowEl.hidden = !needsKey;
+    keyEl.required = needsKey;
+    keyEl.setAttribute("aria-required", needsKey ? "true" : "false");
+    keyReqEl.hidden = !needsKey;
+    const keyLabels = {
+      "otari-us": "Otari (US) API key", "otari-eu": "Otari (EU) API key",
+      openrouter: "OpenRouter API key", gemini: "Google Gemini API key",
+      openai: "OpenAI API key", custom: "API key",
+    };
+    keyLabelEl.textContent = keyLabels[method] || "API key";
+    const keyLinks = {
+      "otari-us": [OtariConnect.KEYS_PAGE_URL, "Get an Otari API key"],
+      "otari-eu": [OtariConnect.KEYS_PAGE_URL, "Get an Otari API key"],
+      openrouter: ["https://openrouter.ai/settings/keys", "Get an OpenRouter API key"],
+      gemini: ["https://aistudio.google.com/apikey", "Get a Google Gemini API key"],
+      openai: ["https://platform.openai.com/api-keys", "Get an OpenAI API key"],
+      custom: [API_KEY_HELP_URL, "How do I get an API key?"],
+    };
+    const [keyHref, keyLinkText] = keyLinks[method] || keyLinks.custom;
+    keyGetEl.href = keyHref;
+    keyGetEl.textContent = `${keyLinkText} ↗`;
+    let note = "";
+    let warn = false;
+    if (method === "nano") { note = nanoNote; warn = nanoNoteWarn; }
+    else if (method === "otari-us") note = needsKey ? "Paste an Otari (US) API key below." : "Sign in to otari.ai (US). Nothing to copy.";
+    else if (method === "otari-eu") note = needsKey ? "Paste an Otari (EU) API key below." : "Sign in to otari.ai (EU). Nothing to copy.";
+    else if (method === "openrouter") note = needsKey ? "Paste an OpenRouter API key below." : "Sign in to openrouter.ai. Uses a free model with a daily limit.";
+    else if (method === "gemini") note = "Paste a Google Gemini key below. Your key stays in this browser.";
+    else if (method === "openai") note = "Paste an OpenAI key below. Your key stays in this browser.";
+    else note = "This key is not from a listed provider. Check Provider URL and Model under Saved setups & advanced.";
+    methodNoteEl.className = warn ? "ns-method-note warn" : "ns-method-note";
+    methodNoteEl.textContent = note;
+  };
+  const selectMethod = (id, { fromKeyInput = false, keepKey = false, focusKey = false } = {}) => {
+    const provider = providerForMethod(id);
+    if (id === "nano") {
+      keyEl.value = "local-nano-chrome";
+      formProvider = provider;
+      applyProviderDefaults(provider, "");
+      method = "nano";
+      useKey = false;
+      if (!fromKeyInput) { setProfileHint(); checkNano(); }
+      refreshKeyHelp();
+      updateMethodUi();
+      return;
+    }
+    if (connectMethod(id)) {
+      if (!fromKeyInput && !keepKey && provider) {
+        const keyProvider = providerForApiKey(keyEl.value.trim());
+        if (keyProvider?.name !== provider.name) keyEl.value = "";
+        applyProviderDefaults(provider, "");
+        setProfileHint();
+      }
+      method = id;
+      useKey = fromKeyInput || keepKey ? true : !canConnectForMethod(id);
+      refreshKeyHelp();
+      updateMethodUi();
+      if (focusKey) { keyRowEl.hidden = false; keyEl.focus(); }
+      return;
+    }
+    if (provider) {
+      if (!fromKeyInput && !keepKey) {
+        const keyProvider = providerForApiKey(keyEl.value.trim());
+        if (keyProvider?.name !== provider.name) keyEl.value = "";
+        applyProviderDefaults(provider, "");
+        setProfileHint();
+        refreshKeyHelp();
+      }
+      formProvider = provider;
+      method = id;
+      useKey = true;
+      updateMethodUi();
+      if (focusKey) keyEl.focus();
+      return;
+    }
+    method = "custom";
+    useKey = true;
+    updateMethodUi();
+    if (focusKey) keyEl.focus();
+  };
+  const methodFromKey = (key) => methodForSetup(key, routerEl.value) || method;
+  // A saved setup always carries a key, so Otari/OpenRouter setups open in key mode.
+  const applyProfileMethod = () => {
+    if (!keyEl.value.trim()) return;
+    method = methodFromKey(keyEl.value.trim());
+    useKey = methodUsesKey(method, true);
+    if (method === "nano") { useKey = false; checkNano(); }
+    updateMethodUi();
+  };
+  // A fresh visitor starts with Otari's one-click sign-in when it works here. With no
+  // key yet, the API key field stays hidden until an option needs it.
+  method = methodForSetup(keyEl.value, routerEl.value)
+    || (canConnectOtari ? "otari-us" : canConnect ? "openrouter" : "gemini");
+  useKey = methodUsesKey(method, keyEl.value.trim().length > 0);
   const fetchAvailableModels = async (router, key) => {
     if (!router || isMockRouter(router) || router.startsWith("browser://")) return null;
     // The model check must not send a visitor's key to the router this site pays for.
@@ -1363,7 +1527,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         : setupMessage;
       setProfileHint(message, "warn");
       root.querySelector(".ns-settings").open = true;
-      (key ? root.querySelector("#ns-apply") : keyEl).focus();
+      (key || !methodUsesKey() ? applyBtn : keyEl).focus();
       addBubble(msgs, "bot", `⚠️ ${message}`);
       return false;
     }
@@ -1375,7 +1539,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         : modelSetupMessage();
       setProfileHint(message, "warn");
       root.querySelector(".ns-settings").open = true;
-      if (unapplied) root.querySelector("#ns-apply").focus();
+      if (unapplied) applyBtn.focus();
       else focusModelField();
       addBubble(msgs, "bot", `⚠️ ${message}`);
       return false;
@@ -1411,7 +1575,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   // the Provider URL, and enters a model when the site needs one.
   const unrecognizedKeyMessage = () => {
     const needsModel = !everyAgentHasModel && !modelEl.value.trim();
-    return "The page can't tell which provider this key is for. Check the Provider URL, "
+    return "The page can't tell which provider this key is for. Open Saved setups & advanced, check the Provider URL, "
       + (needsModel ? "enter a model your provider supports in the Model field, " : "")
       + "then select Save and start.";
   };
@@ -1421,9 +1585,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   keyEl.addEventListener("input", () => {
     const key = keyEl.value.trim();
     const provider = providerForApiKey(key);
-    if (provider && provider !== formProvider) {
-      applyProviderDefaults(provider, `${provider.name} key detected. Recommended settings are ready.`);
-    } else if (!provider && key) {
+    if (provider) {
+      const changed = provider !== formProvider;
+      if (changed) applyProviderDefaults(provider, `${provider.name} key detected. Recommended settings are ready.`);
+      // A pasted Otari or OpenRouter key uses key mode, not the sign-in action.
+      selectMethod(methodForProvider(provider), { fromKeyInput: true, keepKey: true });
+    } else if (key) {
       // Another provider's settings must not stay with this key, and a real key never goes
       // to the mock. Then show the Provider URL and Model fields and ask for a check.
       if (formProvider) clearProviderDefaults(formProvider);
@@ -1431,10 +1598,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       // An unknown key must not go to the router this site pays for. An empty box means
       // "use the configured default", which with a key is byok_router.
       if (isPublisherFundedRouter(manifest, routerEl.value.trim())) routerEl.value = "";
-      root.querySelector(".ns-settings-advanced").open = true;
+      method = "custom";
+      useKey = true;
+      updateMethodUi();
       setProfileHint(unrecognizedKeyMessage());
-    } else if (!key && needsByok) {
-      setProfileHint(setupMessage, "warn");
+    } else if (needsByok) {
+      setProfileHint(methodUsesKey() ? "Enter an API key below, then select Save and start." : setupMessage, "warn");
     }
     if (profileEl.value && selectedProfile?.key !== keyEl.value.trim()) profileEl.value = "";
     refreshKeyHelp();
@@ -1448,56 +1617,31 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (!profileNameEl.value.trim()) profileNameEl.value = guessByokProfileName({ router: routerEl.value, model: modelEl.value });
     refreshHint();
   });
-  providerLinks.forEach((link) => {
-    link.addEventListener("click", async (event) => {
-      const provider = API_KEY_PROVIDERS.find((candidate) => candidate.name === link.dataset.nsProvider);
-      if (!provider) return;
-      if (provider.local) {
-        event.preventDefault();
-        keyEl.value = "local-nano-chrome";
-        formProvider = provider;
-        const availability = await nanoAvailability();
-        let message;
-        if (availability.status === "available") {
-          message = "Gemini Nano is ready on this device. Select Save and start; no key is needed.";
-        } else if (availability.status === "downloadable" || availability.status === "downloading") {
-          message = "Gemini Nano will download to this device on first use (one-time). Select Save and start; no key is needed.";
-        } else {
-          message = `Gemini Nano isn't available in this browser (${availability.reason}). You can still select it, or use this site's default or your own provider key.`;
-        }
-        applyProviderDefaults(provider, message);
-        refreshKeyHelp();
-        return;
-      }
-      // A key recognized as another provider's must not be sent to this provider.
-      const keyProvider = providerForApiKey(keyEl.value.trim());
-      if (keyProvider && keyProvider !== provider) keyEl.value = "";
-      refreshKeyHelp();
-      applyProviderDefaults(provider, `${provider.name} selected. Create a key in the new tab, then paste it here.`);
+  methodEls.forEach((el) => {
+    el.addEventListener("click", () => {
+      const id = el.dataset.method;
+      selectMethod(id, {
+        focusKey: id === "gemini" || id === "openai" || (connectMethod(id) && !canConnectForMethod(id)),
+      });
     });
   });
-  // Connect with OpenRouter leaves this page. When OpenRouter sends the visitor back,
-  // boot() finishes the sign-in before this panel is built (openrouter-connect.js).
+  // The alternate path for an Otari or OpenRouter account that already has a key.
+  useKeyBtn.addEventListener("click", () => {
+    useKey = true;
+    setProfileHint();
+    updateMethodUi();
+    keyEl.focus();
+  });
+  // Connect with OpenRouter or Otari leaves this page. When the provider sends the visitor
+  // back, boot() finishes the sign-in before this panel is built.
   const keyLabel = OpenRouterConnect.keyLabel(manifest?.brand || net?.name || "");
-  root.querySelector("#ns-connect-openrouter")?.addEventListener(
-    "click",
-    OpenRouterConnect.connect.bind(OpenRouterConnect, keyLabel, setProfileHint),
-  );
-  // An Otari account belongs to one region, and each region has its own sign-in.
-  root.querySelector("#ns-connect-otari")?.addEventListener(
-    "click",
-    OtariConnect.connect.bind(OtariConnect, setProfileHint, "us"),
-  );
-  root.querySelector("#ns-connect-otari-eu")?.addEventListener(
-    "click",
-    OtariConnect.connect.bind(OtariConnect, setProfileHint, "eu"),
-  );
   profileEl.addEventListener("change", () => {
     const id = profileEl.value;
     profileStore = selectByokProfile(id);
     selectedProfile = getSelectedByokProfile(profileStore);
     if (selectedProfile) {
       applyProfileToForm(selectedProfile);
+      applyProfileMethod();
       setProfileHint(`Loaded setup "${selectedProfile.name}". Select Save and start to use it for this page.`);
     } else {
       profileNameEl.value = "";
@@ -1519,7 +1663,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     setProfileHint(`Deleted setup "${oldName}".`);
   });
   refreshHint();
-  if (needsByok) setProfileHint(setupMessage, "warn");
+  updateMethodUi();
+  if (method === "nano") checkNano();
   // Report the OpenRouter or Otari sign-in that boot() finished before this panel existed.
   if (connect) {
     const connected = connect.status === "connected";
@@ -1528,14 +1673,25 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (!connected) root.querySelector(".ns-settings").open = true;
   }
 
-  root.querySelector("#ns-apply").addEventListener("click", async () => {
+  applyBtn.addEventListener("click", async () => {
+    // Otari and OpenRouter sign-ins need no pasted key. The one primary button starts them.
+    if (connectMethod(method) && !methodUsesKey()) {
+      root.querySelector(".ns-settings").open = true;
+      if (method === "openrouter") {
+        await OpenRouterConnect.connect(keyLabel, setProfileHint);
+      } else {
+        await OtariConnect.connect(setProfileHint, method === "otari-eu" ? "eu" : "us");
+      }
+      return;
+    }
     const p = new URLSearchParams(location.search);
     p.delete("key"); // the key must never appear in the URL
     const key = keyEl.value.trim();
     const model = normalizeModelName(modelEl.value);
     modelEl.value = model;
     if (!key) {
-      setProfileHint("API key is required. Paste your key above to continue.", "warn");
+      updateMethodUi();
+      setProfileHint("Enter your API key in the field below, then select Save and start.", "warn");
       root.querySelector(".ns-settings").open = true;
       keyEl.focus();
       return;
